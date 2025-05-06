@@ -1,6 +1,6 @@
 {
   "name": "olo-locale",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "olo-locale provides usefull functionality for content negotiation for language specific contents. As well as other utilities around internationalization.",
   "keywords": [
     "internationalization",
