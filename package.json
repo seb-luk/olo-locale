@@ -1,16 +1,36 @@
 {
   "name": "olo-locale",
-  "version": "0.1.1",
-  "description": "olo-locale provides usefull functionality for content negotiation for language specific contents. As well as other utilities around internationalization.",
+  "version": "0.2.0",
+  "description": "Negotiate locales from a definition of the ones an app supports, and choose the right grammatical form of a word",
+  "license": "MIT",
+  "author": "Sebastian Luksic",
   "keywords": [
-    "internationalization",
-    "localization",
+    "locale",
     "i18n",
-    "l10n",
-    "locale"
+    "language-negotiation",
+    "accept-language",
+    "bcp47",
+    "inflection",
+    "gender-inclusive"
   ],
   "type": "module",
-  "license": "MIT",
+  "sideEffects": false,
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./grammar": {
+      "types": "./dist/grammar/index.d.ts",
+      "default": "./dist/grammar.js"
+    },
+    "./package.json": "./package.json"
+  },
   "repository": {
     "type": "git",
     "url": "git+https://github.com/seb-luk/olo-locale.git"
@@ -18,42 +38,20 @@
   "bugs": {
     "url": "https://github.com/seb-luk/olo-locale/issues"
   },
-  "author": "Sebastian Luksic <sebastian.luksic@me.com>",
-  "files": [
-    "package.json",
-    "README.md",
-    "LICENSE",
-    "src/**/*.ts",
-    "dist/**/*.js",
-    "dist/**/*.js.map",
-    "dist/**/*.d.ts",
-    "dist/**/*.d.ts.map",
-    "!src/**/*spec.ts",
-    "!dist/test/",
-    "!dist/**/*spec.js",
-    "!dist/**/*spec.js.map",
-    "!dist/**/*spec.d.ts",
-    "!dist/**/*spec.d.ts.map"
-  ],
-  "exports": {
-    ".": "./dist/index.js"
-  },
+  "homepage": "https://github.com/seb-luk/olo-locale#readme",
   "scripts": {
-    "test": "vitest --coverage",
-    "build": "shx rm -rf ./dist/* && shx rm -rf doc/ && tsc && typedoc --options typedoc.json"
+    "build": "vite build",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:coverage": "vitest run --coverage",
+    "typecheck": "tsc -p tsconfig.lib.json && tsc -p tsconfig.spec.json"
   },
   "devDependencies": {
-    "@types/node": "^22.15.2",
-    "@vitest/coverage-istanbul": "^3.1.2",
-    "add": "^2.0.6",
-    "shx": "^0.4.0",
-    "ts-jest": "^29.3.2",
-    "typedoc": "^0.28.3",
-    "typescript": "^5.8.3",
-    "vite": "^6.3.3",
-    "vitest": "^3.1.2"
-  },
-  "dependencies": {
-    "olo-id": "^0.1.2"
+    "@types/node": "^22.0.0",
+    "@vitest/coverage-v8": "~4.1.0",
+    "typescript": "^6.0.3",
+    "vite": "^8.3.0",
+    "vite-plugin-dts": "~4.5.0",
+    "vitest": "^4.1.11"
   }
 }
