@@ -1,6 +1,6 @@
 # olo-locale
 
-Find the locale that fits a request best, out of the ones your app supports. Choose the right form of a word for a count, a case and a gender, including gender-inclusive forms. It has no dependencies, uses `Intl.Locale` and `Intl.PluralRules`, and runs in Node and the browser.
+Find the locale that fits a request best, out of the ones your app supports. Choose the right form of a word for a count, a case and a gender, including gender-inclusive forms. It uses `Intl.Locale` and `Intl.PluralRules`, and runs in Node and the browser. It has no dependencies, apart from `zod` for `olo-locale/word`.
 
 > [!NOTE]
 > This repository is a public distribution mirror of `olo-locale`. Core development takes place in a private monorepo; commits here correspond to tagged releases and verified syncs.
@@ -139,6 +139,35 @@ genderInclusive('de', ['Lehrerin'], ['Lehrer'], { suffixDivider: '*' }); // ['Le
 ```
 
 The categories are constant objects, like the enums of 0.1, with a description of every key: `Genus`, `Numerus`, `Casus`, `Voice`, `Modus`, `Tempus`, `Aspect`, `Person` and `Nonfinity`, and `WordClass`, which says whether a word is declined (`substantivum`, `adiectivum`, …), conjugated (`verbum`) or not inflected (`adverbium`, …). Each has a type of the same name and a guard such as `isGenus`. The values are plain strings: `Genus.femininum === 'femininum'`, and `Object.values(Genus)` lists them all. German and English have rules for reducing and German for gender-inclusive forms. Other languages get their inflection unchanged, and `genderInclusive` returns `undefined` for them.
+
+## Words
+
+`olo-locale/word` keeps a word together with its word class and its forms, as plain JSON that can be stored or written by hand. It needs [`zod`](https://zod.dev) as a peer dependency, which the other entry points don't:
+
+```sh
+npm install olo-locale zod
+```
+
+```ts
+import { Word } from 'olo-locale/word';
+
+const content = new Word({
+  text: 'Inhalt',
+  class: 'substantivum',
+  forms: {
+    nominativ: { singular: { masculinum: ['der', 'Inhalt'] }, plural: { masculinum: ['die', 'Inhalte'] } },
+    genitiv: { singular: { masculinum: ['des', 'Inhalts'] } },
+  },
+});
+
+content.inflect('de', { casus: 'genitiv', determiner: true }); // 'des Inhalts'
+content.inflect('de', { count: 3 }); // 'Inhalte'
+```
+
+- **The word class decides the forms.** A declined class (`substantivum`, `adiectivum`, `participium`, `numerale`, `determinativum`, `pronomen`) has a `Declination`, `verbum` has a `Conjugation`, and the uninflected classes (`adverbium`, `adpositio`, `coniunctio`) have none. `forms` is optional.
+- **`inflect` uses `decline` or `conjugate`,** with the same request and the same fallbacks, and returns the text. `nonfinity` asks a verb for a form such as `particip`. A noun comes without its determiner, unless `determiner` is `true`. Without a form that fits, it returns the unmarked `text`.
+- **The constructor checks raw data** and throws a `ZodError` with the path of every error. `WordSchema` is the schema itself, to put into the schemas of other data, and `DeclinationSchema` and `ConjugationSchema` check the forms alone.
+- **The tools also work on plain, validated data,** without an instance: `Word.inflect(data, 'de', { casus: 'genitiv' })`, `words.filter(Word.isDeclined)`.
 
 ## Moving from 0.1 to 0.2
 
