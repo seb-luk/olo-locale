@@ -11,10 +11,12 @@ import {
   isGenus,
   isNonfinity,
   isNumerus,
+  isWordClass,
   Nonfinity,
   type Numerus,
   numerusFor,
   reduceInflection,
+  WordClass,
 } from './index.js';
 
 describe('categories', () => {
@@ -22,7 +24,8 @@ describe('categories', () => {
     expect(Genus.femininum).toBe('femininum');
     expect(Casus.nominativ).toBe('nominativ');
     expect(Object.values(Nonfinity)).toEqual(['infinitiv', 'particip', 'gerundus', 'auxiliar']);
-    for (const category of [Genus, Casus, Nonfinity]) {
+    expect(WordClass.verbum).toBe('verbum');
+    for (const category of [Genus, Casus, Nonfinity, WordClass]) {
       expect(Object.entries(category).every(([key, value]) => key === value)).toBe(true);
     }
   });
@@ -34,6 +37,8 @@ describe('categories', () => {
     expect(isCasus(undefined)).toBe(false);
     expect(isNonfinity(0)).toBe(false);
     expect(['dativ', 'x'].filter(isCasus)).toEqual(['dativ']);
+    expect(isWordClass('substantivum')).toBe(true);
+    expect(isWordClass('NOUN')).toBe(false);
   });
 });
 

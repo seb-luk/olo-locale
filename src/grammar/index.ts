@@ -11,12 +11,14 @@ export {
   isPerson,
   isTempus,
   isVoice,
+  isWordClass,
   Modus,
   Nonfinity,
   Numerus,
   Person,
   Tempus,
   Voice,
+  WordClass,
 } from './categories.js';
 export { conjugate, type DeclineRequest, decline } from './decline.js';
 export { type GenderOptions, genderInclusive } from './gender.js';

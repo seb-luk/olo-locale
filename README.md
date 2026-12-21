@@ -138,7 +138,7 @@ genderInclusive('de', ['Ärztin'], ['Arzt']); // ['Arzt/Ärztin']
 genderInclusive('de', ['Lehrerin'], ['Lehrer'], { suffixDivider: '*' }); // ['Lehrer*in']
 ```
 
-The categories are constant objects, like the enums of 0.1, with a description of every key: `Genus`, `Numerus`, `Casus`, `Voice`, `Modus`, `Tempus`, `Aspect`, `Person` and `Nonfinity`. Each has a type of the same name and a guard such as `isGenus`. The values are plain strings: `Genus.femininum === 'femininum'`, and `Object.values(Genus)` lists them all. German and English have rules for reducing and German for gender-inclusive forms. Other languages get their inflection unchanged, and `genderInclusive` returns `undefined` for them.
+The categories are constant objects, like the enums of 0.1, with a description of every key: `Genus`, `Numerus`, `Casus`, `Voice`, `Modus`, `Tempus`, `Aspect`, `Person` and `Nonfinity`, and `WordClass`, which says whether a word is declined (`substantivum`, `adiectivum`, …), conjugated (`verbum`) or not inflected (`adverbium`, …). Each has a type of the same name and a guard such as `isGenus`. The values are plain strings: `Genus.femininum === 'femininum'`, and `Object.values(Genus)` lists them all. German and English have rules for reducing and German for gender-inclusive forms. Other languages get their inflection unchanged, and `genderInclusive` returns `undefined` for them.
 
 ## Moving from 0.1 to 0.2
 

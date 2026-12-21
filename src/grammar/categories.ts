@@ -302,3 +302,55 @@ export const Person = {
 export type Person = (typeof Person)[keyof typeof Person];
 /** Checks if a value is a `Person`. */
 export const isPerson = (value: unknown): value is Person => includes(Person, value);
+
+/**
+ * In grammar, a word class (or part of speech) is a category of words that have similar grammatical properties.
+ * It decides which forms a word has: nouns and the words that agree with them are declined, verbs are conjugated.
+ */
+export const WordClass = {
+  /**
+   * A noun generally names an object or a set of objects, such as living creatures, places, actions, qualities,
+   * states of existence or ideas. It is declined.
+   */
+  substantivum: 'substantivum',
+
+  /** An adjective modifies a noun or describes what it refers to. It is declined. */
+  adiectivum: 'adiectivum',
+
+  /** A participle is a nonfinite form of a verb that is used like an adjective. It is declined. */
+  participium: 'participium',
+
+  /** A numeral describes a numerical quantity, such as "three" or "third". It is declined. */
+  numerale: 'numerale',
+
+  /**
+   * A determinative occurs with a noun and expresses what the noun refers to in its context, such as an article
+   * or a demonstrative. It is declined.
+   */
+  determinativum: 'determinativum',
+
+  /** A pronoun stands in for a noun or a noun phrase. It is declined. */
+  pronomen: 'pronomen',
+
+  /** A verb conveys an action ("read"), an occurrence ("happen") or a state of being ("exist"). It is conjugated. */
+  verbum: 'verbum',
+
+  /**
+   * An adverb modifies a verb, an adjective, another adverb or a clause, and expresses manner, place, time,
+   * frequency or degree. It isn't inflected.
+   */
+  adverbium: 'adverbium',
+
+  /**
+   * An adposition, a preposition or postposition, expresses a relation in space or time ("under", "before")
+   * or marks a semantic role ("of", "for"). It isn't inflected.
+   */
+  adpositio: 'adpositio',
+
+  /** A conjunction connects words, phrases or clauses ("and", "because"). It isn't inflected. */
+  coniunctio: 'coniunctio',
+} as const;
+/** A word class. */
+export type WordClass = (typeof WordClass)[keyof typeof WordClass];
+/** Checks if a value is a `WordClass`. */
+export const isWordClass = (value: unknown): value is WordClass => includes(WordClass, value);
