@@ -1,6 +1,6 @@
 {
   "name": "olo-locale",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Negotiate locales from a definition of the ones an app supports, and choose the right grammatical form of a word",
   "license": "MIT",
   "author": "Sebastian Luksic",
