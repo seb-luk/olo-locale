@@ -14,6 +14,7 @@ import {
   isWordClass,
   Nonfinity,
   type Numerus,
+  nounDeclination,
   numerusFor,
   reduceInflection,
   WordClass,
@@ -338,5 +339,62 @@ describe('conjugate', () => {
   it('returns undefined if the conjugation has no form', () => {
     expect(conjugate({}, 'de')).toBeUndefined();
     expect(conjugate({ infinite: { infinitiv: ['sein'] } }, 'de')).toBeUndefined();
+  });
+});
+
+describe('nounDeclination', () => {
+  it('declines a German noun by its genus, with the definite article', () => {
+    const content = nounDeclination('de-DE', { text: 'Inhalt', genus: 'masculinum' });
+    expect(content).toEqual({
+      nominativ: { singular: { masculinum: ['der', 'Inhalt'] }, plural: { masculinum: ['die', 'Inhalte'] } },
+      genitiv: { singular: { masculinum: ['des', 'Inhalts'] }, plural: { masculinum: ['der', 'Inhalte'] } },
+      dativ: { singular: { masculinum: ['dem', 'Inhalt'] }, plural: { masculinum: ['den', 'Inhalten'] } },
+      accusativ: { singular: { masculinum: ['den', 'Inhalt'] }, plural: { masculinum: ['die', 'Inhalte'] } },
+    });
+    expect(nounDeclination('de', { text: 'Aktion', genus: 'femininum' })?.genitiv).toEqual({
+      singular: { femininum: ['der', 'Aktion'] },
+      plural: { femininum: ['der', 'Aktionen'] },
+    });
+    expect(nounDeclination('de', { text: 'Haus', genus: 'neutrum' })?.genitiv?.singular).toEqual({
+      neutrum: ['des', 'Hauses'],
+    });
+  });
+
+  it('builds regular German plurals, and takes an irregular one as given', () => {
+    const plural = (text: string, genus: Genus, given?: string) =>
+      nounDeclination('de', { text, genus, ...(given && { plural: given }) })?.nominativ?.plural?.[genus]?.[1];
+    expect(plural('Anfrage', 'femininum')).toBe('Anfragen');
+    expect(plural('Änderung', 'femininum')).toBe('Änderungen');
+    expect(plural('Lehrerin', 'femininum')).toBe('Lehrerinnen');
+    expect(plural('Regel', 'femininum')).toBe('Regeln');
+    expect(plural('Lehrer', 'masculinum')).toBe('Lehrer');
+    expect(plural('Ende', 'neutrum')).toBe('Enden');
+    expect(plural('Baum', 'masculinum', 'Bäume')).toBe('Bäume');
+    expect(nounDeclination('de', { text: 'Baum', genus: 'masculinum', plural: 'Bäume' })?.dativ?.plural).toEqual({
+      masculinum: ['den', 'Bäumen'],
+    });
+  });
+
+  it('declines an English noun without a genus', () => {
+    const plural = (text: string) => nounDeclination('en-GB', { text })?.nominativ?.plural?.neutrum;
+    expect(nounDeclination('en', { text: 'request' })?.nominativ?.singular).toEqual({ neutrum: ['the', 'request'] });
+    expect(plural('request')).toEqual(['the', 'requests']);
+    expect(plural('box')).toEqual(['the', 'boxes']);
+    expect(plural('entity')).toEqual(['the', 'entities']);
+    expect(plural('day')).toEqual(['the', 'days']);
+    expect(nounDeclination('en', { text: 'child', plural: 'children' })?.accusativ?.plural).toEqual({
+      neutrum: ['the', 'children'],
+    });
+  });
+
+  it('gives undefined without rules, or without the genus German needs', () => {
+    expect(nounDeclination('de', { text: 'Inhalt' })).toBeUndefined();
+    expect(nounDeclination('de', { text: 'Kind', genus: 'communis' })).toBeUndefined();
+    expect(nounDeclination('fr', { text: 'contenu', genus: 'masculinum' })).toBeUndefined();
+  });
+
+  it('gives a declination that decline reads', () => {
+    const content = nounDeclination('de', { text: 'Inhalt', genus: 'masculinum' });
+    expect(content && decline(content, 'de', { casus: 'dativ', count: 3 })).toEqual(['den', 'Inhalten']);
   });
 });

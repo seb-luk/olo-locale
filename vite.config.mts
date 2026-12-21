@@ -4,18 +4,18 @@ import { defineConfig } from 'vitest/config';
 
 const { NX_WORKSPACE_ROOT } = process.env;
 
-// olo-locale/word imports olo-locale/grammar by name and keeps it external, so the two share no chunk.
-const grammar = /^olo-locale\/grammar$/;
+// olo-locale/word imports olo-locale and olo-locale/grammar by name and keeps them external, so they share no chunk.
+const own = /^olo-locale(\/grammar)?$/;
 
 export default defineConfig({
   root: import.meta.dirname,
   cacheDir: NX_WORKSPACE_ROOT ? '../../node_modules/.vite/packages/olo-locale' : './node_modules/.vite',
   plugins: [
-    // olo-locale/word imports olo-locale/grammar by name, so the declarations keep the name.
+    // olo-locale/word imports olo-locale and olo-locale/grammar by name, so the declarations keep the names.
     dts({
       tsconfigPath: path.join(import.meta.dirname, 'tsconfig.lib.json'),
       pathsToAliases: false,
-      aliasesExclude: [grammar],
+      aliasesExclude: [own],
     }),
   ],
   build: {
@@ -29,12 +29,15 @@ export default defineConfig({
     },
     rolldownOptions: {
       // Zod is an optional peer dependency of olo-locale/word, so the app's single instance is used.
-      external: [grammar, 'zod', /^zod\//],
+      external: [own, 'zod', /^zod\//],
     },
   },
   test: {
     name: 'olo-locale',
-    alias: [{ find: grammar, replacement: path.join(import.meta.dirname, 'src/grammar/index.ts') }],
+    alias: [
+      { find: /^olo-locale$/, replacement: path.join(import.meta.dirname, 'src/index.ts') },
+      { find: /^olo-locale\/grammar$/, replacement: path.join(import.meta.dirname, 'src/grammar/index.ts') },
+    ],
     watch: false,
     environment: 'node',
     include: ['src/**/*.spec.ts'],

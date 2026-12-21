@@ -142,7 +142,7 @@ The categories are constant objects, like the enums of 0.1, with a description o
 
 ## Words
 
-`olo-locale/word` keeps a word together with its word class and its forms, as plain JSON that can be stored or written by hand. It needs [`zod`](https://zod.dev) as a peer dependency, which the other entry points don't:
+`olo-locale/word` keeps a word together with its word class and its forms, with the fields of the old `Word` of the Oloteo libraries, as plain JSON that can be stored or written by hand. It needs [`zod`](https://zod.dev) as a peer dependency, which the other entry points don't:
 
 ```sh
 npm install olo-locale zod
@@ -151,23 +151,50 @@ npm install olo-locale zod
 ```ts
 import { Word } from 'olo-locale/word';
 
-const content = new Word({
-  text: 'Inhalt',
-  class: 'substantivum',
-  forms: {
-    nominativ: { singular: { masculinum: ['der', 'Inhalt'] }, plural: { masculinum: ['die', 'Inhalte'] } },
-    genitiv: { singular: { masculinum: ['des', 'Inhalts'] } },
-  },
-});
+const content = new Word({ unmarked: ['Inhalt'], class: 'substantivum', locale: 'de-DE', genus: ['masculinum'] });
 
-content.inflect('de', { casus: 'genitiv', determiner: true }); // 'des Inhalts'
-content.inflect('de', { count: 3 }); // 'Inhalte'
+content.inflect({ casus: 'genitiv', determiner: true }); // 'des Inhalts'
+content.inflect({ locale: 'de-CH', casus: 'dativ', count: 3 }); // 'Inhalten'
+content.inflect({ locale: 'en-GB' }); // throws a TypeError: the word is German
+
+const tree = new Word({
+  unmarked: ['Baum'],
+  class: 'substantivum',
+  genus: ['masculinum'],
+  declination: { nominativ: { plural: { masculinum: ['die', 'Bäume'] } } },
+});
+tree.inflect({ locale: 'de', casus: 'dativ', count: 2 }); // 'Bäumen', for a word without a locale
 ```
 
-- **The word class decides the forms.** A declined class (`substantivum`, `adiectivum`, `participium`, `numerale`, `determinativum`, `pronomen`) has a `Declination`, `verbum` has a `Conjugation`, and the uninflected classes (`adverbium`, `adpositio`, `coniunctio`) have none. `forms` is optional.
-- **`inflect` uses `decline` or `conjugate`,** with the same request and the same fallbacks, and returns the text. `nonfinity` asks a verb for a form such as `particip`. A noun comes without its determiner, unless `determiner` is `true`. Without a form that fits, it returns the unmarked `text`.
+- **The fields:** `unmarked`, the word in parts that are joined without a space, `class`, a `WordClass`, `locale`, a language tag such as `'de-CH'`, `genus`, a list of genders, and `declination` or `conjugation`. The word class decides which of the two a word may have: a declined class (`substantivum`, `adiectivum`, `participium`, `numerale`, `determinativum`, `pronomen`) a `declination`, `verbum` a `conjugation`, and the uninflected classes (`adverbium`, `adpositio`, `coniunctio`) neither.
+- **A noun with a `genus` gets its forms from the rules of its language,** for its first genus. German and English have rules. An irregular plural, such as "Bäume", goes into the nominative plural of its `declination`, and the rules build the other plural cases from it. Other cells of the `declination` replace the ones the rules get wrong, such as the weak "des Menschen". A noun without a `genus` uses its `declination` as it is.
+- **`inflect` works in the word's `locale`.** A `locale` in the request has to have the same language: a `de-CH` word fits a `de-DE` request, and an `en-GB` request throws a `TypeError`, because the caller asked for the wrong word. A word without a locale needs one in the request, or `inflect` throws a `TypeError` too. The schema reads the locale with `canonicalTag`, so `'de_ch'` becomes `'de-CH'`.
+- **`inflect` uses `decline` or `conjugate`,** with the same request and the same fallbacks, and returns the text. `nonfinity` asks a verb for a form such as `particip`. A noun comes without its determiner, unless `determiner` is `true`. Without a form that fits, it returns the unmarked text, which `Word.text` gives too.
 - **The constructor checks raw data** and throws a `ZodError` with the path of every error. `WordSchema` is the schema itself, to put into the schemas of other data, and `DeclinationSchema` and `ConjugationSchema` check the forms alone.
-- **The tools also work on plain, validated data,** without an instance: `Word.inflect(data, 'de', { casus: 'genitiv' })`, `words.filter(Word.isDeclined)`.
+- **The tools also work on plain, validated data,** without an instance: `Word.inflect(data, { locale: 'de', casus: 'genitiv' })`, `Word.declination(data, 'de')`, `words.filter(Word.isDeclined)`.
+
+`nounDeclination` in `olo-locale/grammar` is the rule itself, for code that doesn't use `Word`:
+
+```ts
+nounDeclination('de', { text: 'Anfrage', genus: 'femininum' })?.dativ?.plural; // { femininum: ['den', 'Anfragen'] }
+```
+
+The rules build the definite article, `-(e)s` in the genitive singular of masculine and neuter nouns, `-n` in the dative plural, and the regular plural: `-(e)n` for feminine nouns, `-e` for others, nothing after `-er`, `-el` and `-en` in German, and `-s`, `-es` or `-ies` in English.
+
+## Moving from 0.2 to 0.3
+
+`Word` in `olo-locale/word` has the fields of the old `Word` of the Oloteo libraries now:
+
+| 0.2.2 | 0.3 |
+| --- | --- |
+| `text: 'Inhalt'` | `unmarked: ['Inhalt']`, the word in parts |
+| `forms` with a `Declination` | `declination` |
+| `forms` with a `Conjugation` | `conjugation` |
+| No gender | `genus`, a list of genders |
+| No locale | `locale`, an optional language tag, the old `language`. A locale asked for has to have the same language. |
+| `inflect(word, language, request)` | `inflect(word, { locale, …request })`. A word with a locale needs none in the request. |
+| Every form written out | A noun with `genus: ['masculinum']` gets its forms from the rules. `declination` only holds the cells that the rules get wrong. |
+| `DeclinedWordData`, `ConjugatedWordData` | `WordData`. `Word.isDeclined` and `Word.isConjugated` return a boolean. |
 
 ## Moving from 0.1 to 0.2
 

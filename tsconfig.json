@@ -16,6 +16,7 @@
     "noPropertyAccessFromIndexSignature": true,
     "skipLibCheck": true,
     "paths": {
+      "olo-locale": ["./src/index.ts"],
       "olo-locale/grammar": ["./src/grammar/index.ts"]
     }
   },
